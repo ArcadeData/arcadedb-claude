@@ -64,7 +64,11 @@ export async function indexRepo(
   const moduleNames = new Set<string>();
   let indexedFileCount = 0;
 
-  /** FQN (e.g. "com.foo.Bar") -> repo-relative path, for Java import resolution. */
+  /**
+   * FQN (e.g. "com.foo.Bar", or a bare class name for default-package files)
+   * -> repo-relative path, for Java import resolution. First write wins on
+   * collision (rare: only default-package files with duplicate class names).
+   */
   const javaTypeIndex = new Map<string, string>();
   /** Java package names present in this repo (each is a Module). */
   const javaPackages = new Set<string>();
@@ -90,7 +94,8 @@ export async function indexRepo(
     if (lang === "java") {
       const pkg = parseJavaPackage(source);
       moduleName = pkg ?? detectModule(rel);
-      javaTypeIndex.set(javaFqnForFile(rel, pkg), rel);
+      const fqn = javaFqnForFile(rel, pkg);
+      if (!javaTypeIndex.has(fqn)) javaTypeIndex.set(fqn, rel);
       if (pkg) javaPackages.add(pkg);
     } else {
       moduleName = detectModule(rel);

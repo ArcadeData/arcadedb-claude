@@ -138,6 +138,8 @@ describe("indexRepo (Java fixture)", () => {
   });
 
   it("resolves a wildcard import to a module edge", async () => {
+    // Java modules are keyed by package name (dot-separated), e.g. "com.example.model",
+    // not by directory path — unlike the slash-separated module paths of other stacks.
     const rows = await client.query<{ count: number }>(
       jDb.name, "cypher",
       `MATCH (a:File {path: 'tiny-java/src/main/java/com/example/app/Main.java'})-[:IMPORTS]->(m:Module {path: 'tiny-java/com.example.model'}) RETURN count(a) AS count`

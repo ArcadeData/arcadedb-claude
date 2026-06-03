@@ -87,11 +87,11 @@ export async function linkImportsToModule(
   client: Client,
   db: string,
   fromFilePath: string,
-  moduleQualified: string,
+  modulePath: string,
 ): Promise<void> {
   const cy = `
     MATCH (a:File {path: ${q(fromFilePath)}})
-    MATCH (m:Module {path: ${q(moduleQualified)}})
+    MATCH (m:Module {path: ${q(modulePath)}})
     MERGE (a)-[:IMPORTS]->(m)
   `;
   await client.execute(db, "cypher", cy);

@@ -113,4 +113,14 @@ describe("writer (IMPORTS)", () => {
     );
     expect(rows[0]?.count).toBe(1);
   });
+
+  it("linkImportsToModule is idempotent", async () => {
+    const { linkImportsToModule } = await import("../src/writer.js");
+    await linkImportsToModule(client, db.name, "example-app/app/Main.java", "example-app/com.example.model");
+    const rows = await client.query<{ count: number }>(
+      db.name, "cypher",
+      "MATCH (a:File {path: 'example-app/app/Main.java'})-[:IMPORTS]->(m:Module {path: 'example-app/com.example.model'}) RETURN count(*) AS count"
+    );
+    expect(rows[0]?.count).toBe(1);
+  });
 });

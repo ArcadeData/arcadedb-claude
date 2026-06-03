@@ -28,6 +28,16 @@ describe("resolveJavaImport", () => {
       .toEqual({ kind: "file", path: "src/main/java/com/foo/Util.java" });
   });
 
+  it("resolves a nested/inner class import to its outer class file", () => {
+    expect(resolveJavaImport({ fqn: "com.foo.Bar.Inner", kind: "single" }, typeIndex, packages))
+      .toEqual({ kind: "file", path: "src/main/java/com/foo/Bar.java" });
+  });
+
+  it("resolves a static member of a nested class to the outer class file", () => {
+    expect(resolveJavaImport({ fqn: "com.foo.Bar.Inner", kind: "static" }, typeIndex, packages))
+      .toEqual({ kind: "file", path: "src/main/java/com/foo/Bar.java" });
+  });
+
   it("resolves a type wildcard to the package module", () => {
     expect(resolveJavaImport({ fqn: "com.foo", kind: "wildcard" }, typeIndex, packages))
       .toEqual({ kind: "module", pkg: "com.foo" });

@@ -1,6 +1,6 @@
 # arcadedb-code-indexer
 
-CLI that walks a TypeScript/JavaScript or Laravel codebase and writes its structure into an [ArcadeDB](https://arcadedb.com) graph. Phase 2 of the `arcadedb-claude` suite.
+CLI that walks a TypeScript/JavaScript, PHP/Laravel, or Java codebase and writes its structure into an [ArcadeDB](https://arcadedb.com) graph. Phase 2 of the `arcadedb-claude` suite.
 
 ## The arcadedb-claude suite
 

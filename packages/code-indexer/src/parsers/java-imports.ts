@@ -5,7 +5,7 @@ export interface JavaImport {
 }
 
 const PACKAGE_RE = /^\s*package\s+([\w.]+)\s*;/m;
-const IMPORT_RE = /^\s*import\s+(static\s+)?([\w.]+(?:\.\*)?)\s*;/gm;
+const IMPORT_RE = /^\s*import\s+(?:(static)\s+)?([\w.]+(?:\.\*)?)\s*;/gm;
 
 export function parseJavaPackage(source: string): string | null {
   const m = PACKAGE_RE.exec(stripComments(source));

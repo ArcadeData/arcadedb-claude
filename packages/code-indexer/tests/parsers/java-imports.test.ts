@@ -13,6 +13,10 @@ describe("parseJavaPackage", () => {
   it("ignores a commented-out package line", () => {
     expect(parseJavaPackage(`// package com.commented;\npackage com.real;`)).toBe("com.real");
   });
+
+  it("ignores a block-commented package line and extracts the real one", () => {
+    expect(parseJavaPackage(`/* Copyright 2024 */\npackage com.real;`)).toBe("com.real");
+  });
 });
 
 describe("parseJavaImports", () => {
@@ -63,5 +67,17 @@ public class App {}`;
 
   it("returns an empty array when there are no imports", () => {
     expect(parseJavaImports(`package com.app;\npublic class App {}`)).toEqual([]);
+  });
+
+  it("drops the member from a two-segment static import", () => {
+    expect(parseJavaImports(`import static Foo.method;`)).toEqual([
+      { fqn: "Foo", kind: "static" },
+    ]);
+  });
+
+  it("does not treat 'staticFoo.Bar' as a static import", () => {
+    expect(parseJavaImports(`import staticFoo.Bar;`)).toEqual([
+      { fqn: "staticFoo.Bar", kind: "single" },
+    ]);
   });
 });

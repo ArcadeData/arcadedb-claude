@@ -63,20 +63,20 @@ shared, to avoid coupling).
 - `parseJavaImports(source: string): JavaImport[]`
   where `interface JavaImport { fqn: string; kind: "single" | "static" | "wildcard" }`.
   - `import com.foo.Bar;` → `{ fqn: "com.foo.Bar", kind: "single" }`
-  - `import static com.foo.Bar.method;` → `{ fqn: "com.foo.Bar.method", kind: "static" }`
+  - `import static com.foo.Bar.method;` → `{ fqn: "com.foo.Bar", kind: "static" }`
+    (the trailing member is dropped in the parser, so `fqn` is the class FQN)
   - `import com.foo.*;` → `{ fqn: "com.foo", kind: "wildcard" }`
-  - `import static com.foo.Bar.*;` → `{ fqn: "com.foo.Bar", kind: "static" }`.
-    A static-wildcard imports all static members of a class, so the dependency
-    is that class's file; the parser drops the trailing `.*` and emits it as a
-    `static` import of the class FQN (resolves to a file, not a module).
+  - `import static com.foo.Bar.*;` → `{ fqn: "com.foo.Bar", kind: "static" }`
+    (static-wildcard imports a class's static members, so the dependency is that
+    class's file; the trailing `.*` is dropped just like any other member)
 
 ### `src/resolvers/java.ts` (new)
 - `javaFqnForFile(relPath: string, pkg: string | null): string`
   Returns `pkg ? "${pkg}.${base}" : base` where `base` is the filename without
   the `.java` extension.
 - Resolution helpers (pure functions, consumed by the indexer):
-  - **single** → look up `fqn` in the FQN index.
-  - **static** → strip the trailing `.member` segment, look up the class FQN.
+  - **single / static** → look up `fqn` in the FQN index (the parser has already
+    reduced static imports to their class FQN, so both are a plain lookup).
   - **wildcard** → the package name is the `fqn` already; the indexer links to
     the package module if it exists.
 
